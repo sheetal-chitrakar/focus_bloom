@@ -4,11 +4,13 @@
 
 Focus Bloom is a small desk device with a live dashboard. Put your phone in the slot and an ESP32 times how long you stay off it. Pick the phone up, and you get an alert with your focus time while the session is saved to the cloud. On the dashboard, flowers grow as you get closer to your daily goal.
 
-**Live demo:** ADD-YOUR-VERCEL-LINK-HERE
+**Live demo:** (https://focus-bloom-six.vercel.app/)
 
-<!-- Add a screenshot of your dashboard here:
-![Focus Bloom dashboard](docs/dashboard.png)
--->
+![Focus Bloom on the desk with a phone in the slot](docs/images/prototype.jpg)
+
+| Pink theme | Dark theme |
+|---|---|
+| ![Dashboard in pink](docs/images/forntend_light.png) | ![Dashboard in dark](docs/images/frontend_dark.png) |
 
 ## Why we built it
 
@@ -31,14 +33,20 @@ flowchart TD
 
 The alert and the database are separate. If one fails, the other still works.
 
-### How it detects the phone
+### What the device is doing
+
+```mermaid
+stateDiagram-v2
+    [*] --> Waiting
+    Waiting --> Focusing: beam blocked for about 1 second
+    Focusing --> Sending: beam received for about 1 second
+    Sending --> Waiting: alert sent and session saved
+```
 
 | Infrared beam | Meaning | What the device does |
 |---|---|---|
 | Blocked | Phone is in the slot | Starts the timer |
 | Received | Phone was picked up | Stops the timer, sends the alert, saves the session |
-
-The transmitter pulses at 38 kHz and the receiver is tuned to that signal, which helps it ignore steady infrared from sunlight and lamps.
 
 ## Dashboard features
 
@@ -62,28 +70,16 @@ The transmitter pulses at 38 kHz and the receiver is tuned to that signal, which
 
 ## Problems we solved
 
-**The sensor always said the phone was gone**
-- **Cause:** the infrared light was so strong that it got around the phone.
-- **How we found it:** we unplugged the transmitter. The reading changed, which proved that the receiver and the code worked.
-- **Fix:** we lowered the transmitter's PWM duty from 128 to 5 (out of 255), so the phone could block the beam.
-
-**One small bump could end a session**
-- **Cause:** a single wrong reading looked the same as a real pickup.
-- **Fix:** the ESP32 needs 10 changed readings in a row, about one second, before it believes that the phone moved.
-
-**Keeping the data private**
-- **Cause:** any key stored on the device or in the browser can be copied.
-- **Fix:** the device uses a public key that can only add rows. The dashboard reads the data on the server with a secret key, so that key never reaches the browser.
-
-## Wiring
-
-| Module | Pin | ESP32-S3 |
+| Problem | Cause | Fix |
 |---|---|---|
-| Infrared transmitter | S | GPIO 4, through a resistor |
-| Infrared transmitter | - | GND |
-| Infrared receiver | S | GPIO 5 |
-| Infrared receiver | Middle | 3V3 |
-| Infrared receiver | G | GND |
+| The sensor always said the phone was gone | The infrared light was so strong that it got around the phone | Lowered the transmitter's PWM duty from 128 to 5 (out of 255) |
+| One small bump could end a session | A single wrong reading looked like a real pickup | The ESP32 needs 10 changed readings in a row, about one second |
+| Keys on a device or in a browser can be copied | Anyone could read the data | The device key can only add rows, and the secret key stays on the server |
+
+## Documentation
+
+- [Hardware guide](docs/hardware.md): wiring, build steps, and the problems we solved
+- [Device code](firmware/focus_bloom/focus_bloom.ino): the program that runs on the ESP32
 
 ## Run the dashboard yourself
 
@@ -125,9 +121,10 @@ Open http://localhost:3000.
 ## Project structure
 
 ```
-app/page.tsx         Loads the sessions on the server
-app/dashboard.tsx    The interactive dashboard
-lib/supabase.ts      Connects to the database
+app/          The dashboard
+lib/          The database connection
+firmware/     The ESP32 code
+docs/         Hardware guide, photos and videos
 ```
 
 ## Known limits
