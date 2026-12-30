@@ -10,7 +10,7 @@ Focus Bloom is a small desk device with a live dashboard. Put your phone in the 
 
 | Pink theme | Dark theme |
 |---|---|
-| ![Dashboard in pink](docs/images/forntend_light.png) | ![Dashboard in dark](docs/images/frontend_dark.png) |
+| ![Dashboard in pink](docs/images/frontend_light.png) | ![Dashboard in dark](docs/images/frontend_dark.png) |
 
 ## Why we built it
 
